@@ -368,10 +368,6 @@
 - 데이터 구조 변경에 대비해 Schema Version을 관리한다.
 
 
-
-## 4. 상태 정의 (State Definition)
-
-
 ## 4. 상태 정의 (State Definition)
 
 ### 4.1 할 일 항목의 상태 (Task Status)
