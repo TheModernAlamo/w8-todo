@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+    <title>Taskflow — To-do list</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#172033",
+              muted: "#64748b",
+              brand: "#6558d3",
+              canvas: "#f7f8fc"
+            },
+            boxShadow: {
+              soft: "0 18px 50px rgba(24, 32, 54, .08)"
+            }
+          }
+        }
+      };
+    </script>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body class="min-h-screen bg-canvas text-ink antialiased">
+    <div class="min-h-screen">
+      <header class="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+        <div class="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+          <a class="flex shrink-0 items-center gap-2 font-bold tracking-tight" href="#" aria-label="Taskflow home" data-i18n-aria="homeLabel">
+            <span class="grid h-8 w-8 place-items-center rounded-xl bg-brand text-sm text-white">✓</span>
+            <span>Taskflow</span>
+          </a>
+          <label class="relative ml-auto hidden max-w-md flex-1 sm:block">
+            <span class="sr-only" data-i18n="searchLabel">Search tasks</span>
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" maxlength="200" data-i18n-placeholder="searchPlaceholder" placeholder="Search tasks..." class="field w-full pl-9">
+          </label>
+          <span id="saveStatus" class="hidden text-xs text-slate-500 sm:inline" role="status" aria-live="polite"></span>
+          <button id="languageToggle" class="quiet-button" type="button" aria-label="Change language">KO</button>
+          <button id="settingsButton" class="quiet-button" type="button" data-i18n="settings">Settings</button>
+        </div>
+        <div class="px-4 pb-3 sm:hidden">
+          <label class="relative block">
+            <span class="sr-only" data-i18n="searchLabel">Search tasks</span>
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">⌕</span>
+            <input id="mobileSearchInput" type="search" maxlength="200" data-i18n-placeholder="searchPlaceholder" placeholder="Search tasks..." class="field w-full pl-9">
+          </label>
+        </div>
+      </header>
+
+      <div class="mx-auto grid max-w-7xl md:grid-cols-[230px_minmax(0,1fr)]">
+        <aside class="hidden min-h-[calc(100vh-4rem)] border-r border-slate-200/80 bg-white/60 px-4 py-8 md:block">
+          <nav aria-label="Task views" data-i18n-aria="taskViewsLabel" class="space-y-1">
+            <button class="nav-item is-active" data-view="all" type="button"><span>▦</span><span data-i18n="allTasks">All tasks</span><span id="allCount" class="nav-count"></span></button>
+            <button class="nav-item" data-view="active" type="button"><span>◯</span><span data-i18n="active">Active</span></button>
+            <button class="nav-item" data-view="today" type="button"><span>◷</span><span data-i18n="today">Today</span></button>
+            <button class="nav-item" data-view="upcoming" type="button"><span>◷</span><span data-i18n="upcoming">Upcoming</span></button>
+            <button class="nav-item" data-view="overdue" type="button"><span>!</span><span data-i18n="overdue">Overdue</span></button>
+            <button class="nav-item" data-view="completed" type="button"><span>✓</span><span data-i18n="completed">Completed</span><span id="completedCount" class="nav-count"></span></button>
+          </nav>
+          <div class="mt-9">
+            <div class="mb-3 flex items-center justify-between px-3">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="categories">Categories</h2>
+              <button id="addCategoryButton" class="rounded-md px-2 py-1 text-xs font-semibold text-brand hover:bg-violet-50" type="button" data-i18n="add">Add +</button>
+            </div>
+            <p id="sidebarNoCategories" class="px-3 py-2 text-sm text-slate-400" data-i18n="noCategories">No categories yet</p>
+            <div id="categoryNav" class="space-y-1"></div>
+          </div>
+        </aside>
+
+        <main class="min-w-0 px-4 pb-28 pt-7 sm:px-7 sm:pt-10 md:px-10 md:pb-12">
+          <div class="mx-auto max-w-4xl">
+            <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p class="mb-2 text-sm font-medium text-brand" data-i18n="workspace">PERSONAL WORKSPACE</p>
+                <h1 id="viewTitle" class="text-3xl font-bold tracking-tight sm:text-4xl" data-i18n="allTasks">All tasks</h1>
+                <p id="dateHeading" class="mt-2 text-sm text-slate-500"></p>
+              </div>
+              <button id="addTaskButton" class="primary-button" type="button"><span aria-hidden="true">＋</span><span data-i18n="addTask">Add task</span></button>
+            </div>
+
+            <section class="mb-6 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5" aria-label="Task progress" data-i18n-aria="progressLabel">
+              <div class="mb-3 flex items-center justify-between gap-3">
+                <span class="text-sm font-semibold text-slate-700" data-i18n="progress">Progress</span>
+                <span id="progressLabel" class="text-sm font-semibold text-brand">0%</span>
+              </div>
+              <div class="h-2 overflow-hidden rounded-full bg-slate-100">
+                <div id="progressBar" class="h-full rounded-full bg-brand transition-all" style="width:0%"></div>
+              </div>
+              <p id="progressDescription" class="mt-2 text-xs text-slate-500"></p>
+            </section>
+
+            <form id="quickAddForm" class="mb-5 flex flex-wrap gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:p-4">
+              <label class="sr-only" for="quickAddTitle" data-i18n="quickAddLabel">Quickly add a task</label>
+              <input id="quickAddTitle" class="field min-w-0 flex-1" type="text" maxlength="200" autocomplete="off" data-i18n-placeholder="quickAddPlaceholder" placeholder="Type a task and press Enter">
+              <button class="primary-button" type="submit" data-i18n="quickAdd">Quick add</button>
+              <span id="quickAddError" class="field-error basis-full" role="alert"></span>
+            </form>
+
+            <section class="mb-5 flex flex-wrap items-center gap-2" aria-label="Filters and sorting" data-i18n-aria="filtersLabel">
+              <label class="sr-only" for="viewFilter" data-i18n="viewFilter">Task view</label>
+              <select id="viewFilter" class="field w-auto min-w-32">
+                <option value="all" data-i18n="allTasks">All tasks</option>
+                <option value="active" data-i18n="active">Active</option>
+                <option value="completed" data-i18n="completed">Completed</option>
+                <option value="today" data-i18n="today">Today</option>
+                <option value="upcoming" data-i18n="upcoming">Upcoming</option>
+                <option value="overdue" data-i18n="overdue">Overdue</option>
+              </select>
+              <label class="sr-only" for="categoryFilterSelect" data-i18n="categoryFilter">Category filter</label>
+              <select id="categoryFilterSelect" class="field w-auto min-w-32"></select>
+              <label class="sr-only" for="statusFilter" data-i18n="statusFilter">Status filter</label>
+              <select id="statusFilter" class="field w-auto min-w-32">
+                <option value="all" data-i18n="allStatuses">All statuses</option>
+                <option value="active" data-i18n="active">Active</option>
+                <option value="completed" data-i18n="completed">Completed</option>
+              </select>
+              <label class="sr-only" for="priorityFilter" data-i18n="priorityFilter">Priority filter</label>
+              <select id="priorityFilter" class="field w-auto min-w-32">
+                <option value="all" data-i18n="allPriorities">All priorities</option>
+                <option value="low" data-i18n="low">Low</option>
+                <option value="middle" data-i18n="middle">Middle</option>
+                <option value="high" data-i18n="high">High</option>
+              </select>
+              <label class="sr-only" for="sortKey" data-i18n="sortBy">Sort by</label>
+              <select id="sortKey" class="field w-auto min-w-36">
+                <option value="createdAt" data-i18n="created">Created</option>
+                <option value="updatedAt" data-i18n="updated">Updated</option>
+                <option value="dueDate" data-i18n="dueDate">Due date</option>
+                <option value="priority" data-i18n="priority">Priority</option>
+                <option value="title" data-i18n="title">Title</option>
+                <option value="completedAt" data-i18n="completedAt">Completed</option>
+                <option value="manualOrder" data-i18n="manualOrder">Manual order</option>
+              </select>
+              <button id="sortDirection" class="quiet-button" type="button" aria-label="Toggle sort direction">↓</button>
+              <button id="manageCategoriesButton" class="secondary-button" type="button" data-i18n="manageCategories">Manage categories</button>
+              <span id="manualHint" class="hidden text-xs text-slate-400" data-i18n="manualHint">Drag tasks to reorder</span>
+            </section>
+
+            <section aria-label="Task list" data-i18n-aria="taskListLabel">
+              <div id="taskList" class="space-y-3"></div>
+              <div id="emptyState" class="hidden rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-14 text-center">
+                <div class="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-violet-50 text-xl text-brand" aria-hidden="true">✓</div>
+                <h2 id="emptyTitle" class="text-lg font-semibold"></h2>
+                <p id="emptyDescription" class="mt-1 text-sm text-slate-500"></p>
+                <button id="emptyAddButton" class="primary-button mt-5" type="button" data-i18n="addFirstTask">Add your first task</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+
+      <nav class="mobile-nav fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-slate-200 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 shadow-[0_-8px_24px_rgba(15,23,42,.06)] md:hidden" aria-label="Mobile task views" data-i18n-aria="mobileViewsLabel">
+        <button class="mobile-nav-item is-active" data-view="all" type="button"><span>▦</span><span data-i18n="allTasks">All</span></button>
+        <button class="mobile-nav-item" data-view="active" type="button"><span>◯</span><span data-i18n="active">Active</span></button>
+        <button class="mobile-nav-item" data-view="today" type="button"><span>◷</span><span data-i18n="today">Today</span></button>
+        <button class="mobile-nav-item" data-view="upcoming" type="button"><span>◷</span><span data-i18n="upcoming">Soon</span></button>
+        <button class="mobile-nav-item" data-view="completed" type="button"><span>✓</span><span data-i18n="completed">Done</span></button>
+        <button id="mobileAddButton" class="mobile-nav-item text-brand" type="button"><span class="text-xl leading-none">＋</span><span data-i18n="addTask">Add</span></button>
+      </nav>
+    </div>
+
+    <dialog id="taskDialog" class="app-dialog w-[min(94vw,600px)]">
+      <form id="taskForm" class="space-y-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-brand" data-i18n="taskDetails">TASK DETAILS</p>
+            <h2 id="taskDialogTitle" class="mt-1 text-2xl font-bold" data-i18n="newTask">New task</h2>
+          </div>
+          <button class="icon-button dialog-close" type="button" data-close-dialog="taskDialog" aria-label="Close">×</button>
+        </div>
+        <input id="taskId" type="hidden">
+        <label class="block">
+          <span class="field-label" data-i18n="titleRequired">Title *</span>
+          <input id="taskTitle" class="field w-full" required maxlength="200" autocomplete="off">
+          <span id="titleError" class="field-error" role="alert"></span>
+        </label>
+        <div id="descriptionFieldWrapper" class="hidden">
+          <label class="block">
+            <span class="field-label" data-i18n="description">Description</span>
+            <textarea id="taskDescription" class="field w-full" rows="3" maxlength="2000"></textarea>
+            <span id="descriptionError" class="field-error" role="alert"></span>
+          </label>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="taskPriority" class="field-label" data-i18n="priority">Priority</label>
+            <div class="flex items-center gap-3">
+              <input id="taskPriority" class="field w-24" type="number" min="0" max="100" step="1" value="50">
+              <input id="taskPriorityRange" class="w-full accent-brand" type="range" min="0" max="100" step="1" value="50" aria-label="Priority slider">
+            </div>
+            <span id="priorityError" class="field-error" role="alert"></span>
+          </div>
+          <label class="block">
+            <span class="field-label" data-i18n="category">Category</span>
+            <select id="taskCategory" class="field w-full"></select>
+          </label>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block">
+            <span class="field-label" data-i18n="dueDate">Due date</span>
+            <input id="taskDueDate" class="field w-full" type="text" autocomplete="off" data-i18n-placeholder="datePlaceholder" placeholder="MM/DD/YYYY or Tomorrow">
+            <input id="taskDatePicker" class="field mt-2 w-full" type="date" aria-label="Pick due date" data-i18n-aria="pickDate">
+            <span id="dateError" class="field-error" role="alert"></span>
+          </label>
+          <label class="block">
+            <span class="field-label" data-i18n="time">Time</span>
+            <input id="taskDueTime" class="field w-full" type="time" value="09:00">
+          </label>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-[1fr_1fr_auto]">
+          <label class="block">
+            <span class="field-label" data-i18n="repeat">Repeat</span>
+            <select id="taskRepeat" class="field w-full">
+              <option value="none" data-i18n="never">Never</option>
+              <option value="daily" data-i18n="daily">Daily</option>
+              <option value="weekly" data-i18n="weekly">Weekly</option>
+              <option value="monthly" data-i18n="monthly">Monthly</option>
+              <option value="custom" data-i18n="custom">Custom</option>
+            </select>
+          </label>
+          <label id="repeatIntervalWrap" class="hidden">
+            <span class="field-label" data-i18n="every">Every</span>
+            <input id="repeatInterval" class="field w-full" type="number" min="1" max="20" step="1" value="1">
+          </label>
+          <label id="repeatUnitWrap" class="hidden">
+            <span class="field-label" data-i18n="unit">Unit</span>
+            <select id="repeatUnit" class="field w-full">
+              <option value="days" data-i18n="days">Days</option>
+              <option value="weeks" data-i18n="weeks">Weeks</option>
+              <option value="months" data-i18n="months">Months</option>
+            </select>
+          </label>
+          <span id="repeatError" class="field-error col-span-full" role="alert"></span>
+        </div>
+        <fieldset id="repeatScopeWrap" class="hidden rounded-xl bg-slate-50 p-3">
+          <legend class="field-label" data-i18n="applyChangesTo">Apply changes to</legend>
+          <label class="mr-5 inline-flex items-center gap-2 text-sm"><input type="radio" name="repeatScope" value="occurrence" checked><span data-i18n="thisOccurrence">This occurrence</span></label>
+          <label class="inline-flex items-center gap-2 text-sm"><input type="radio" name="repeatScope" value="series"><span data-i18n="thisAndFuture">This and future occurrences</span></label>
+        </fieldset>
+        <p id="taskFormError" class="text-sm text-red-600" role="alert"></p>
+        <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+          <button class="secondary-button" type="button" data-close-dialog="taskDialog" data-i18n="cancel">Cancel</button>
+          <button class="primary-button" type="submit" data-i18n="saveTask">Save task</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="categoryDialog" class="app-dialog w-[min(94vw,500px)]">
+      <form id="categoryForm" class="space-y-4">
+        <div class="flex items-start justify-between">
+          <div><p class="text-xs font-semibold uppercase tracking-wider text-brand" data-i18n="organize">ORGANIZE</p><h2 class="mt-1 text-2xl font-bold" data-i18n="manageCategories">Manage categories</h2></div>
+          <button class="icon-button dialog-close" type="button" data-close-dialog="categoryDialog" aria-label="Close">×</button>
+        </div>
+        <input id="categoryId" type="hidden">
+        <label class="block"><span class="field-label" data-i18n="categoryName">Category name</span><input id="categoryName" class="field w-full" maxlength="60" required></label>
+        <label class="block"><span class="field-label" data-i18n="categoryColor">Color (CSS color)</span><input id="categoryColor" class="field w-full" value="#6558d3" maxlength="40"></label>
+        <p id="categoryError" class="text-sm text-red-600" role="alert"></p>
+        <div class="flex justify-end gap-2">
+          <button class="secondary-button" type="button" data-close-dialog="categoryDialog" data-i18n="close">Close</button>
+          <button class="primary-button" type="submit" data-i18n="saveCategory">Save category</button>
+        </div>
+        <div class="border-t border-slate-100 pt-3">
+          <h3 class="field-label" data-i18n="yourCategories">Your categories</h3>
+          <div id="categoryManageList" class="mt-2 space-y-2"></div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="settingsDialog" class="app-dialog w-[min(94vw,560px)]">
+      <div class="space-y-5">
+        <div class="flex items-start justify-between">
+          <div><p class="text-xs font-semibold uppercase tracking-wider text-brand" data-i18n="preferences">PREFERENCES</p><h2 class="mt-1 text-2xl font-bold" data-i18n="settings">Settings</h2></div>
+          <button class="icon-button dialog-close" type="button" data-close-dialog="settingsDialog" aria-label="Close">×</button>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label><span class="field-label" data-i18n="language">Language</span><select id="settingLanguage" class="field w-full"><option value="en">English</option><option value="ko">한국어</option></select></label>
+          <label><span class="field-label" data-i18n="dateFormat">Date format</span><select id="settingDateFormat" class="field w-full"><option value="MM/DD/YYYY">MM/DD/YYYY</option><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="YYYY.MM.DD">YYYY.MM.DD</option></select></label>
+          <label><span class="field-label" data-i18n="timeFormat">Time format</span><select id="settingTimeFormat" class="field w-full">          <option value="12h" data-i18n-option="twelveHour">12-hour</option><option value="24h" data-i18n-option="twentyFourHour">24-hour</option></select></label>
+          <label><span class="field-label" data-i18n="weekStartsOn">Week starts on</span><select id="settingWeekStart" class="field w-full"><option value="sunday" data-i18n-option="sunday">Sunday</option><option value="monday" data-i18n-option="monday">Monday</option></select></label>
+          <label><span class="field-label" data-i18n="defaultPriority">Default priority</span><input id="settingDefaultPriority" class="field w-full" type="number" min="0" max="100" step="1"></label>
+          <label><span class="field-label" data-i18n="theme">Theme</span><select id="settingTheme" class="field w-full"><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark">Dark</option></select></label>
+        </div>
+        <div class="flex justify-end"><button class="primary-button" id="saveSettingsButton" type="button" data-i18n="saveSettings">Save settings</button></div>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+  </body>
+</html>
