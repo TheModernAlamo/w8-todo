@@ -403,15 +403,12 @@ function inferNextYear(month, day) {
 }
 
 function parseTaskDueDate() {
-  let dateText = window.document.getElementById("taskDueDate").value.trim();
-  if (!dateText) {
-    dateText = window.document.getElementById("taskDueDatePicker").value;
-  }
+  const dateText = document.getElementById("taskDueDate").value.trim();
   if (!dateText) return null;
   const date = parseConfiguredDate(dateText);
   if (!date) return null;
 
-  const timeText = window.document.getElementById("taskDueTime").value;
+  const timeText = document.getElementById("taskDueTime").value;
   if (timeText) {
     const [hours, minutes] = timeText.split(":").map(Number);
     date.setHours(hours, minutes, 0, 0);
@@ -447,16 +444,16 @@ function applyLocalization() {
     if (I18N[state.settings.language]?.[key]) element.textContent = t(key);
   });
 
-  window.document.getElementById("languageLabel").textContent = state.settings.language === "en" ? "EN" : "한국어";
-  window.document.getElementById("searchInput").placeholder = t("noSearchTitle");
-  window.document.getElementById("taskDueDate").placeholder = state.settings.dateFormat;
+  document.getElementById("languageLabel").textContent = state.settings.language === "en" ? "EN" : "한국어";
+  document.getElementById("searchInput").placeholder = t("noSearchTitle");
+  document.getElementById("taskDueDate").placeholder = state.settings.dateFormat;
 
-  window.document.getElementById("settingLanguage").value = state.settings.language;
-  window.document.getElementById("settingDateFormat").value = state.settings.dateFormat;
-  window.document.getElementById("settingTimeFormat").value = state.settings.timeFormat;
-  window.document.getElementById("settingWeekStart").value = state.settings.weekStart;
-  window.document.getElementById("settingDefaultPriority").value = state.settings.defaultPriority;
-  window.document.getElementById("settingTheme").value = state.settings.theme;
+  document.getElementById("settingLanguage").value = state.settings.language;
+  document.getElementById("settingDateFormat").value = state.settings.dateFormat;
+  document.getElementById("settingTimeFormat").value = state.settings.timeFormat;
+  document.getElementById("settingWeekStart").value = state.settings.weekStart;
+  document.getElementById("settingDefaultPriority").value = state.settings.defaultPriority;
+  document.getElementById("settingTheme").value = state.settings.theme;
 
   render();
 }
@@ -466,7 +463,7 @@ function getCategory(categoryId) {
 }
 
 function getSearchText() {
-  return window.document.getElementById("searchInput").value.trim().toLocaleLowerCase();
+  return document.getElementById("searchInput").value.trim().toLocaleLowerCase();
 }
 
 function matchesFilters(task) {
@@ -561,7 +558,7 @@ function sortTasks(tasks) {
 }
 
 function renderCategoryNav() {
-  const container = window.document.getElementById("categoryNav");
+  const container = document.getElementById("categoryNav");
   container.replaceChildren();
 
   if (!state.categories.length) {
@@ -625,7 +622,7 @@ function navTitle() {
 }
 
 function renderEmptyState(filteredCount) {
-  const list = window.document.getElementById("taskList");
+  const list = document.getElementById("taskList");
   list.replaceChildren();
 
   let message;
@@ -661,12 +658,9 @@ function renderTaskItem(task) {
 
   const titleRow = document.createElement("div");
   titleRow.className = "task-title-row";
-  const title = document.createElement("button");
-  title.type = "button";
-  title.className = "task-title task-title-button";
+  const title = document.createElement("span");
+  title.className = "task-title";
   title.textContent = task.title;
-  title.setAttribute("aria-label", `${t("editTask")}: ${task.title}`);
-  title.addEventListener("click", () => openTaskModal(task.id));
   titleRow.appendChild(title);
   body.appendChild(titleRow);
 
@@ -754,14 +748,14 @@ function renderTaskItem(task) {
 }
 
 function render() {
-  window.document.getElementById("listTitle").textContent = navTitle();
-  window.document.getElementById("sortKey").value = state.settings.sortKey;
-  window.document.getElementById("sortDirection").textContent = state.settings.sortDirection;
-  window.document.getElementById("priorityFilter").value = state.settings.priorityFilter;
-  window.document.getElementById("searchInput").value = state.settings.search;
+  document.getElementById("listTitle").textContent = navTitle();
+  document.getElementById("sortKey").value = state.settings.sortKey;
+  document.getElementById("sortDirection").textContent = state.settings.sortDirection;
+  document.getElementById("priorityFilter").value = state.settings.priorityFilter;
+  document.getElementById("searchInput").value = state.settings.search;
 
   const visibleTasks = sortTasks(state.tasks.filter(matchesFilters));
-  const taskList = window.document.getElementById("taskList");
+  const taskList = document.getElementById("taskList");
   taskList.replaceChildren();
 
   if (!visibleTasks.length) {
@@ -772,10 +766,10 @@ function render() {
 
   const completed = visibleTasks.filter(task => task.status === "completed").length;
   const progress = visibleTasks.length ? Math.round(completed / visibleTasks.length * 100) : 0;
-  window.document.getElementById("progressBar").style.width = `${progress}%`;
+  document.getElementById("progressBar").style.width = `${progress}%`;
   document.querySelector(".progress-ring").setAttribute("aria-valuenow", String(progress));
-  window.document.getElementById("progressText").textContent = `${progress}% ${state.settings.language === "ko" ? "완료" : "complete"}`;
-  window.document.getElementById("clearFilters").classList.toggle("d-none",
+  document.getElementById("progressText").textContent = `${progress}% ${state.settings.language === "ko" ? "완료" : "complete"}`;
+  document.getElementById("clearFilters").classList.toggle("d-none",
     state.settings.priorityFilter === "all" && !getSearchText());
 
   syncNavigation();
@@ -848,80 +842,76 @@ function createNextOccurrence(task) {
   task.nextOccurrenceId = nextTask.id;
 }
 
-function openTaskModal(taskId = null, prefillTitle = "") {
-  const doc = window.document;
-  const document = window.document;
+function openTaskModal(taskId = null) {
   taskCloseRequested = false;
   taskDirty = false;
-  window.document.getElementById("taskFormError").classList.add("d-none");
-  window.document.getElementById("taskTitle").classList.remove("is-invalid");
-  window.document.getElementById("taskDescription").classList.remove("is-invalid");
-  window.document.getElementById("editScopeWrap").classList.toggle("d-none", !taskId);
+  document.getElementById("taskFormError").classList.add("d-none");
+  document.getElementById("taskTitle").classList.remove("is-invalid");
+  document.getElementById("taskDescription").classList.remove("is-invalid");
+  document.getElementByById("editScopeWrap").classList.toggle("d-none", !taskId);
 
   if (taskId) {
     const task = state.tasks.find(item => item.id === taskId);
     if (!task) return;
-    window.document.getElementById("taskModalTitle").textContent = t("editTask");
-    window.document.getElementById("taskId").value = task.id;
-    window.document.getElementById("taskTitle").value = task.title;
-    window.document.getElementById("taskDescription").value = task.description;
-    window.document.getElementById("taskPriority").value = task.priority;
-    window.document.getElementById("taskPriorityNumber").value = task.priority;
-    window.document.getElementById("taskCategory").value = task.categoryId || "";
-    window.document.getElementById("taskDueDate").value = task.dueDate ? formatDate(task.dueDate) : "";
-    window.document.getElementById("taskDueDatePicker").value = task.dueDate ? localDateInput(new Date(task.dueDate)) : "";
+    document.getElementById("taskModalTitle").textContent = t("editTask");
+    document.getElementById("taskId").value = task.id;
+    document.getElementById("taskTitle").value = task.title;
+    document.getElementById("taskDescription").value = task.description;
+    document.getElementById("taskPriority").value = task.priority;
+    document.getElementById("taskPriorityNumber").value = task.priority;
+    document.getElementById("taskCategory").value = task.categoryId || "";
+    document.getElementById("taskDueDate").value = task.dueDate ? formatDate(task.dueDate) : "";
     if (task.dueDate) {
       const due = new Date(task.dueDate);
-      window.document.getElementById("taskDueTime").value = `${pad(due.getHours())}:${pad(due.getMinutes())}`;
-      if (`${pad(due.getHours())}:${pad(due.getMinutes())}` === "00:00") window.document.getElementById("taskDueTime").value = "";
+      document.getElementById("taskDueTime").value = `${pad(due.getHours())}:${pad(due.getMinutes())}`;
+      if (`${pad(due.getHours())}:${pad(due.getMinutes())}` === "00:00") document.getElementById("taskDueTime").value = "";
     } else {
-      window.document.getElementById("taskDueTime").value = "";
+      document.getElementById("taskDueTime").value = "";
     }
-    window.document.getElementById("taskRepeat").value = task.repeat?.type || "none";
-    window.document.getElementById("customRepeatInput").value = task.repeat?.interval || 1;
-    window.document.getElementById("customRepeatUnit").value = task.repeat?.unit || "days";
-    window.document.getElementById("editOccurrence").checked = true;
+    document.getElementById("taskRepeat").value = task.repeat?.type || "none";
+    document.getElementById("customRepeatInput").value = task.repeat?.interval || 1;
+    document.getElementById("customRepeatUnit").value = task.repeat?.unit || "days";
+    document.getElementById("editOccurrence").checked = true;
   } else {
-    window.document.getElementById("taskModalTitle").textContent = t("addTask");
-    window.document.getElementById("taskId").value = "";
-    window.document.getElementById("taskTitle").value = prefillTitle.trim();
-    window.document.getElementById("taskDescription").value = "";
-    window.document.getElementById("taskPriority").value = state.settings.defaultPriority;
-    window.document.getElementById("taskPriorityNumber").value = state.settings.defaultPriority;
-    window.document.getElementById("taskCategory").value = "";
-    window.document.getElementById("taskDueDate").value = "";
-    window.document.getElementById("taskDueDatePicker").value = "";
-    window.document.getElementById("taskDueTime").value = "";
-    window.document.getElementById("taskRepeat").value = "none";
-    window.document.getElementById("customRepeatInput").value = 1;
-    window.document.getElementById("customRepeatUnit").value = "days";
+    document.getElementById("taskModalTitle").textContent = t("addTask");
+    document.getElementById("taskId").value = "";
+    document.getElementById("taskTitle").value = "";
+    document.getElementById("taskDescription").value = "";
+    document.getElementById("taskPriority").value = state.settings.defaultPriority;
+    document.getElementById("taskPriorityNumber").value = state.settings.defaultPriority;
+    document.getElementById("taskCategory").value = "";
+    document.getElementById("taskDueDate").value = "";
+    document.getElementById("taskDueTime").value = "";
+    document.getElementById("taskRepeat").value = "none";
+    document.getElementById("customRepeatInput").value = 1;
+    document.getElementById("customRepeatUnit").value = "days";
   }
   toggleCustomRepeat();
   taskModal.show();
-  setTimeout(() => window.document.getElementById("taskTitle").focus(), 150);
+  setTimeout(() => document.getElementById("taskTitle").focus(), 150);
 }
 
 function toggleCustomRepeat() {
-  window.document.getElementById("customRepeatWrap").classList.toggle(
+  document.getElementById("customRepeatWrap").classList.toggle(
     "d-none",
-    window.document.getElementById("taskRepeat").value !== "custom"
+    document.getElementById("taskRepeat").value !== "custom"
   );
 }
 
 function collectTaskForm() {
-  const title = window.document.getElementById("taskTitle").value.trim();
-  const description = window.document.getElementById("taskDescription").value.trim();
-  const priority = Number(window.document.getElementById("taskPriorityNumber").value);
-  const repeatType = window.document.getElementById("taskRepeat").value;
-  const customRepeat = Number(window.document.getElementById("customRepeatInput").value);
-  const customUnit = window.document.getElementById("customRepeatUnit").value;
+  const title = document.getElementById("taskTitle").value.trim();
+  const description = document.getElementById("taskDescription").value.trim();
+  const priority = Number(document.getElementById("taskPriorityNumber").value);
+  const repeatType = document.getElementById("taskRepeat").value;
+  const customRepeat = Number(document.getElementById("customRepeatInput").value);
+  const customUnit = document.getElementById("customRepeatUnit").value;
   const dueDate = parseTaskDueDate();
 
   if (!title) return { error: t("titleRequired") };
   if (title.length > 200) return { error: t("titleTooLong") };
   if (description.length > 2000) return { error: t("descriptionTooLong") };
   if (!Number.isInteger(priority) || priority < 0 || priority > 100) return { error: t("invalidPriority") };
-  if (window.document.getElementById("taskDueDate").value.trim() && !dueDate) return { error: t("invalidDate") };
+  if (document.getElementById("taskDueDate").value.trim() && !dueDate) return { error: t("invalidDate") };
   if (repeatType === "custom" && (!Number.isInteger(customRepeat) || customRepeat < 1 || customRepeat > 20)) {
     return { error: t("invalidRepeat") };
   }
@@ -937,7 +927,7 @@ function collectTaskForm() {
       title,
       description,
       priority,
-      categoryId: window.document.getElementById("taskCategory").value || null,
+      categoryId: document.getElementById("taskCategory").value || null,
       dueDate,
       repeat
     }
@@ -947,14 +937,14 @@ function collectTaskForm() {
 function saveTask(event) {
   event.preventDefault();
   const result = collectTaskForm();
-  const errorBox = window.document.getElementById("taskFormError");
+  const errorBox = document.getElementById("taskFormError");
   if (result.error) {
     errorBox.textContent = result.error;
     errorBox.classList.remove("d-none");
     return;
   }
 
-  const id = window.document.getElementById("taskId").value;
+  const id = document.getElementById("taskId").value;
   const now = new Date().toISOString();
 
   if (id) {
@@ -1002,14 +992,14 @@ function deleteTask(taskId) {
 }
 
 function openConfirm(title, message, action) {
-  window.document.getElementById("confirmTitle").textContent = title;
-  window.document.getElementById("confirmMessage").textContent = message;
+  document.getElementById("confirmTitle").textContent = title;
+  document.getElementById("confirmMessage").textContent = message;
   confirmAction = action;
   confirmModal.show();
 }
 
 function renderCategoryOptions() {
-  const select = window.document.getElementById("taskCategory");
+  const select = document.getElementById("taskCategory");
   const current = select.value;
   select.replaceChildren();
   const empty = document.createElement("option");
@@ -1027,8 +1017,8 @@ function renderCategoryOptions() {
 }
 
 function renderCategoryList() {
-  const list = window.document.getElementById("categoryList");
-  const empty = window.document.getElementById("categoryEmpty");
+  const list = document.getElementById("categoryList");
+  const empty = document.getElementById("categoryEmpty");
   list.replaceChildren();
   empty.classList.toggle("d-none", state.categories.length !== 0);
 
@@ -1062,11 +1052,11 @@ function renderCategoryList() {
 }
 
 function openCategoryModal() {
-  window.document.getElementById("categoryName").value = "";
-  window.document.getElementById("categoryColor").value = "#6c757d";
-  window.document.getElementById("categoryError").classList.add("d-none");
-  window.document.getElementById("saveCategoryButton").dataset.editId = "";
-  window.document.getElementById("saveCategoryButton").textContent = t("add");
+  document.getElementById("categoryName").value = "";
+  document.getElementById("categoryColor").value = "#6c757d";
+  document.getElementById("categoryError").classList.add("d-none");
+  document.getElementById("saveCategoryButton").dataset.editId = "";
+  document.getElementById("saveCategoryButton").textContent = t("add");
   renderCategoryList();
   categoryModal.show();
 }
@@ -1074,25 +1064,25 @@ function openCategoryModal() {
 function editCategory(categoryId) {
   const category = state.categories.find(item => item.id === categoryId);
   if (!category) return;
-  window.document.getElementById("categoryName").value = category.name;
-  window.document.getElementById("categoryColor").value = /^#[0-9a-f]{6}$/i.test(category.color) ? category.color : "#6c757d";
-  window.document.getElementById("saveCategoryButton").dataset.editId = categoryId;
-  window.document.getElementById("saveCategoryButton").textContent = t("save");
-  window.document.getElementById("categoryName").focus();
+  document.getElementById("categoryName").value = category.name;
+  document.getElementById("categoryColor").value = /^#[0-9a-f]{6}$/i.test(category.color) ? category.color : "#6c757d";
+  document.getElementById("saveCategoryButton").dataset.editId = categoryId;
+  document.getElementById("saveCategoryButton").textContent = t("save");
+  document.getElementById("categoryName").focus();
 }
 
 function saveCategory(event) {
   event.preventDefault();
-  const name = window.document.getElementById("categoryName").value.trim();
-  const color = window.document.getElementById("categoryColor").value;
-  const error = window.document.getElementById("categoryError");
+  const name = document.getElementById("categoryName").value.trim();
+  const color = document.getElementById("categoryColor").value;
+  const error = document.getElementById("categoryError");
   if (!name) {
     error.textContent = t("titleRequired");
     error.classList.remove("d-none");
     return;
   }
 
-  const editId = window.document.getElementById("saveCategoryButton").dataset.editId;
+  const editId = document.getElementById("saveCategoryButton").dataset.editId;
   const normalized = normalizeCategoryName(name);
   const duplicate = state.categories.some(category =>
     category.id !== editId && normalizeCategoryName(category.name) === normalized
@@ -1123,10 +1113,10 @@ function saveCategory(event) {
 
   saveStorage();
   render();
-  window.document.getElementById("categoryName").value = "";
-  window.document.getElementById("categoryColor").value = "#6c757d";
-  window.document.getElementById("saveCategoryButton").dataset.editId = "";
-  window.document.getElementById("saveCategoryButton").textContent = t("add");
+  document.getElementById("categoryName").value = "";
+  document.getElementById("categoryColor").value = "#6c757d";
+  document.getElementById("saveCategoryButton").dataset.editId = "";
+  document.getElementById("saveCategoryButton").textContent = t("add");
 }
 
 function deleteCategory(categoryId) {
@@ -1141,7 +1131,7 @@ function deleteCategory(categoryId) {
 }
 
 function showToast(message, type = "success") {
-  const container = window.document.getElementById("toastContainer");
+  const container = document.getElementById("toastContainer");
   const toast = document.createElement("div");
   toast.className = `toast align-items-center text-bg-${type === "warning" ? "warning" : "success"} border-0`;
   toast.setAttribute("role", "alert");
@@ -1240,9 +1230,9 @@ function handlePointerUp(event) {
 }
 
 function bindEvents() {
-  window.document.getElementById("quickTaskForm").addEventListener("submit", event => {
+  document.getElementById("quickTaskForm").addEventListener("submit", event => {
     event.preventDefault();
-    const input = window.document.getElementById("quickTaskInput");
+    const input = document.getElementById("quickTaskInput");
     const title = input.value.trim();
     if (!title) {
       input.classList.add("is-invalid");
@@ -1263,35 +1253,20 @@ function bindEvents() {
     showToast(t("taskAdded"), "success");
   });
 
-  window.document.getElementById("taskForm").addEventListener("submit", saveTask);
-  window.document.getElementById("taskRepeat").addEventListener("change", () => {
+  document.getElementById("taskForm").addEventListener("submit", saveTask);
+  document.getElementById("taskRepeat").addEventListener("change", () => {
     toggleCustomRepeat();
     taskDirty = true;
   });
-  window.document.getElementById("taskPriority").addEventListener("input", event => {
-    window.document.getElementById("taskPriorityNumber").value = event.target.value;
+  document.getElementById("taskPriority").addEventListener("input", event => {
+    document.getElementById("taskPriorityNumber").value = event.target.value;
     taskDirty = true;
   });
-  window.document.getElementById("taskPriorityNumber").addEventListener("input", event => {
+  document.getElementById("taskPriorityNumber").addEventListener("input", event => {
     const value = Number(event.target.value);
     if (Number.isInteger(value) && value >= 0 && value <= 100) {
-      window.document.getElementById("taskPriority").value = value;
+      document.getElementById("taskPriority").value = value;
       taskDirty = true;
-    }
-  });
-  window.document.getElementById("taskDueDatePicker").addEventListener("change", event => {
-    const value = event.target.value;
-    if (!value) {
-      window.document.getElementById("taskDueDate").value = "";
-      return;
-    }
-    const date = new Date(`${value}T00:00:00`);
-    window.document.getElementById("taskDueDate").value = formatDate(date.toISOString());
-    taskDirty = true;
-  });
-  window.document.getElementById("taskDueDate").addEventListener("input", event => {
-    if (!event.target.value.trim()) {
-      window.document.getElementById("taskDueDatePicker").value = "";
     }
   });
 
@@ -1302,7 +1277,7 @@ function bindEvents() {
     }
   });
 
-  window.document.getElementById("taskModal").addEventListener("hide.bs.modal", event => {
+  document.getElementById("taskModal").addEventListener("hide.bs.modal", event => {
     if (taskDirty && !taskCloseRequested) {
       event.preventDefault();
       taskCloseRequested = true;
@@ -1313,11 +1288,11 @@ function bindEvents() {
     }
   });
 
-  window.document.getElementById("categoryForm").addEventListener("submit", saveCategory);
-  window.document.getElementById("categoryEmptyAdd").addEventListener("click", () => window.document.getElementById("categoryName").focus());
-  window.document.getElementById("openCategoryModal").addEventListener("click", openCategoryModal);
+  document.getElementById("categoryForm").addEventListener("submit", saveCategory);
+  document.getElementById("categoryEmptyAdd").addEventListener("click", () => document.getElementById("categoryName").focus());
+  document.getElementById("openCategoryModal").addEventListener("click", openCategoryModal);
 
-  window.document.getElementById("confirmAction").addEventListener("click", () => {
+  document.getElementById("confirmAction").addEventListener("click", () => {
     if (confirmAction) confirmAction();
     confirmAction = null;
     confirmModal.hide();
@@ -1327,73 +1302,69 @@ function bindEvents() {
     button.addEventListener("click", () => setNavFilter(button.dataset.nav));
   });
 
-  window.document.getElementById("searchInput").addEventListener("input", event => {
+  document.getElementById("searchInput").addEventListener("input", event => {
     state.settings.search = event.target.value;
     saveStorage();
     render();
   });
 
-  window.document.getElementById("priorityFilter").addEventListener("change", event => {
+  document.getElementById("priorityFilter").addEventListener("change", event => {
     state.settings.priorityFilter = event.target.value;
     saveStorage();
     render();
   });
 
-  window.document.getElementById("clearFilters").addEventListener("click", () => {
+  document.getElementById("clearFilters").addEventListener("click", () => {
     state.settings.priorityFilter = "all";
     state.settings.search = "";
-    window.document.getElementById("searchInput").value = "";
+    document.getElementById("searchInput").value = "";
     saveStorage();
     render();
   });
 
-  window.document.getElementById("sortKey").addEventListener("change", event => {
+  document.getElementById("sortKey").addEventListener("change", event => {
     state.settings.sortKey = event.target.value;
     saveStorage();
     render();
   });
 
-  window.document.getElementById("sortDirection").addEventListener("click", () => {
+  document.getElementById("sortDirection").addEventListener("click", () => {
     state.settings.sortDirection = state.settings.sortDirection === "ASC" ? "DESC" : "ASC";
     saveStorage();
     render();
   });
 
-  window.document.getElementById("openSettings").addEventListener("click", () => settingsPanel.show());
-  window.document.getElementById("languageToggle").addEventListener("click", () => {
+  document.getElementById("openSettings").addEventListener("click", () => settingsPanel.show());
+  document.getElementById("languageToggle").addEventListener("click", () => {
     state.settings.language = state.settings.language === "en" ? "ko" : "en";
     state.settings.locale = state.settings.language === "ko" ? "ko-KR" : "en-US";
     saveStorage();
     applyLocalization();
   });
 
-  window.document.getElementById("mobileAdd").addEventListener("click", () => openTaskModal());
-  window.document.getElementById("openFullTaskModal").addEventListener("click", () => {
-    const quickTitle = window.document.getElementById("quickTaskInput").value;
-    openTaskModal(null, quickTitle);
-  });
+  document.getElementById("mobileAdd").addEventListener("click", () => openTaskModal());
 
-  window.document.getElementById("settingLanguage").addEventListener("change", event => {
+  document.getElementById("settingLanguage").addEventListener("change", event => {
     state.settings.language = event.target.value;
     state.settings.locale = event.target.value === "ko" ? "ko-KR" : "en-US";
     saveStorage();
     applyLocalization();
   });
-  window.document.getElementById("settingDateFormat").addEventListener("change", event => {
+  document.getElementById("settingDateFormat").addEventListener("change", event => {
     state.settings.dateFormat = event.target.value;
     saveStorage();
     applyLocalization();
   });
-  window.document.getElementById("settingTimeFormat").addEventListener("change", event => {
+  document.getElementById("settingTimeFormat").addEventListener("change", event => {
     state.settings.timeFormat = event.target.value;
     saveStorage();
     applyLocalization();
   });
-  window.document.getElementById("settingWeekStart").addEventListener("change", event => {
+  document.getElementById("settingWeekStart").addEventListener("change", event => {
     state.settings.weekStart = event.target.value;
     saveStorage();
   });
-  window.document.getElementById("settingDefaultPriority").addEventListener("change", event => {
+  document.getElementById("settingDefaultPriority").addEventListener("change", event => {
     const value = Number(event.target.value);
     if (Number.isInteger(value) && value >= 0 && value <= 100) {
       state.settings.defaultPriority = value;
@@ -1403,7 +1374,7 @@ function bindEvents() {
       showToast(t("invalidPriority"), "warning");
     }
   });
-  window.document.getElementById("settingTheme").addEventListener("change", event => {
+  document.getElementById("settingTheme").addEventListener("change", event => {
     state.settings.theme = event.target.value;
     saveStorage();
     applyLocalization();
@@ -1412,10 +1383,10 @@ function bindEvents() {
 
 document.addEventListener("DOMContentLoaded", () => {
   loadStorage();
-  taskModal = bootstrap.Modal.getOrCreateInstance(window.document.getElementById("taskModal"));
-  categoryModal = bootstrap.Modal.getOrCreateInstance(window.document.getElementById("categoryModal"));
-  confirmModal = bootstrap.Modal.getOrCreateInstance(window.document.getElementById("confirmModal"));
-  settingsPanel = bootstrap.Offcanvas.getOrCreateInstance(window.document.getElementById("settingsPanel"));
+  taskModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("taskModal"));
+  categoryModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("categoryModal"));
+  confirmModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("confirmModal"));
+  settingsPanel = bootstrap.Offcanvas.getOrCreateInstance(document.getElementById("settingsPanel"));
   bindEvents();
   applyLocalization();
 });

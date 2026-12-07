@@ -290,23 +290,6 @@ body {
   line-height: 1.35;
 }
 
-.task-title-button {
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  padding: 0;
-  text-align: left;
-  overflow-wrap: anywhere;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.task-title-button:hover,
-.task-title-button:focus {
-  color: var(--accent);
-  text-decoration: underline;
-}
-
 .task-description {
   margin-top: 3px;
   color: var(--muted);
