@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <title>Todo List</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar d-none d-lg-flex">
+      <button class="brand border-0 bg-transparent text-start" type="button" data-nav="all">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <span data-i18n="appName">Todo</span>
+      </button>
+      <nav class="nav flex-column gap-1 sidebar-nav" aria-label="Task navigation">
+        <button class="nav-link active" type="button" data-nav="all"><span data-i18n="allTasks">All Tasks</span></button>
+        <button class="nav-link" type="button" data-nav="today"><span data-i18n="today">Today</span></button>
+        <button class="nav-link" type="button" data-nav="upcoming"><span data-i18n="upcoming">Upcoming</span></button>
+        <button class="nav-link" type="button" data-nav="overdue"><span data-i18n="overdue">Overdue</span></button>
+        <button class="nav-link" type="button" data-nav="completed"><span data-i18n="completed">Completed</span></button>
+      </nav>
+      <div class="sidebar-section">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="small fw-semibold" data-i18n="categories">Categories</span>
+          <button id="openCategoryModal" class="btn btn-sm btn-outline-secondary rounded-circle category-add" type="button" aria-label="Add category">+</button>
+        </div>
+        <div id="categoryNav" class="nav flex-column gap-1"></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="app-header">
+        <div class="d-flex align-items-center gap-2">
+          <button class="brand d-lg-none border-0 bg-transparent p-0" type="button" data-nav="all">
+            <span class="brand-mark" aria-hidden="true">✓</span>
+            <span data-i18n="appName">Todo</span>
+          </button>
+        </div>
+        <div class="header-actions">
+          <div class="search-wrap">
+            <label class="visually-hidden" for="searchInput" data-i18n="search">Search</label>
+            <input id="searchInput" class="form-control" type="search" autocomplete="off" placeholder="Search tasks">
+          </div>
+          <button id="languageToggle" class="btn btn-light border icon-button" type="button" title="Language">
+            <span id="languageLabel">EN</span>
+          </button>
+          <button id="openSettings" class="btn btn-light border icon-button" type="button" title="Settings" aria-label="Settings">
+            <span aria-hidden="true">⚙</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="content-area">
+        <div class="d-flex align-items-end justify-content-between mb-3 gap-3">
+          <div>
+            <h1 id="listTitle" class="h3 mb-1">All Tasks</h1>
+            <div id="progressText" class="text-secondary small">0% complete</div>
+          </div>
+          <div class="progress progress-ring flex-grow-1" role="progressbar" aria-label="Task progress">
+            <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <form id="quickTaskForm" class="quick-add card mb-3">
+          <div class="card-body p-2 d-flex align-items-center gap-2">
+            <span class="quick-add-icon" aria-hidden="true">＋</span>
+            <label class="visually-hidden" for="quickTaskInput" data-i18n="quickAdd">Quick add task</label>
+            <input id="quickTaskInput" class="form-control border-0 shadow-none" type="text" maxlength="200" placeholder="Add a task" autocomplete="off">
+            <button id="quickTaskButton" class="btn btn-primary" type="submit" data-i18n="add">Add</button>
+            <button id="openFullTaskModal" class="btn btn-outline-secondary" type="button" title="Add task with details" aria-label="Add task with details">•••</button>
+          </div>
+        </form>
+
+        <div class="filter-sort-bar d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <select id="priorityFilter" class="form-select form-select-sm filter-select" aria-label="Priority filter">
+              <option value="all" data-i18n="allPriorities">All priorities</option>
+              <option value="low" data-i18n="low">Low</option>
+              <option value="middle" data-i18n="middle">Middle</option>
+              <option value="high" data-i18n="high">High</option>
+            </select>
+            <button id="clearFilters" class="btn btn-sm btn-outline-secondary d-none" type="button" data-i18n="clearFilters">Clear filters</button>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <select id="sortKey" class="form-select form-select-sm sort-select" aria-label="Sort by">
+              <option value="createdAt" data-i18n="sortCreated">Created</option>
+              <option value="updatedAt" data-i18n="sortUpdated">Updated</option>
+              <option value="dueDate" data-i18n="sortDue">Due date</option>
+              <option value="priority" data-i18n="sortPriority">Priority</option>
+              <option value="title" data-i18n="sortTitle">Title</option>
+              <option value="completedAt" data-i18n="sortCompleted">Completed</option>
+              <option value="manualOrder" data-i18n="sortManual">Manual order</option>
+            </select>
+            <button id="sortDirection" class="btn btn-sm btn-outline-secondary sort-direction" type="button" title="Sort direction">DESC</button>
+          </div>
+        </div>
+
+        <div id="taskList" class="task-list" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobile-nav d-lg-none" aria-label="Mobile navigation">
+    <button type="button" class="active" data-nav="all"><span>☷</span><small data-i18n="allTasks">All</small></button>
+    <button type="button" data-nav="today"><span>□</span><small data-i18n="today">Today</small></button>
+    <button id="mobileAdd" type="button" class="mobile-add"><span>＋</span></button>
+    <button type="button" data-nav="upcoming"><span>▦</span><small data-i18n="upcoming">Upcoming</small></button>
+    <button type="button" data-nav="completed"><span>✓</span><small data-i18n="completed">Done</small></button>
+  </nav>
+
+  <div class="modal fade" id="taskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <form id="taskForm">
+          <div class="modal-header">
+            <h2 id="taskModalTitle" class="modal-title fs-5">Edit task</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input id="taskId" type="hidden">
+            <div class="mb-3">
+              <label class="form-label" for="taskTitle" data-i18n="title">Title</label>
+              <input id="taskTitle" class="form-control" type="text" maxlength="200" required>
+              <div id="taskTitleError" class="invalid-feedback"></div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="taskDescription" data-i18n="description">Description</label>
+              <textarea id="taskDescription" class="form-control" maxlength="2000" rows="3"></textarea>
+              <div id="taskDescriptionError" class="invalid-feedback"></div>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="taskPriority" data-i18n="priority">Priority</label>
+                <div class="d-flex align-items-center gap-2">
+                  <input id="taskPriority" class="form-range" type="range" min="0" max="100" step="1" value="50">
+                  <input id="taskPriorityNumber" class="form-control priority-number" type="number" min="0" max="100" step="1" value="50">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="taskCategory" data-i18n="category">Category</label>
+                <select id="taskCategory" class="form-select"></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="taskDueDate" data-i18n="dueDate">Due date</label>
+                <input id="taskDueDate" class="form-control" type="text" placeholder="MM/DD/YYYY">
+                <input id="taskDueDatePicker" class="form-control mt-2" type="date" aria-label="Choose due date">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="taskDueTime" data-i18n="dueTime">Time</label>
+                <input id="taskDueTime" class="form-control" type="time">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="taskRepeat" data-i18n="repeat">Repeat</label>
+                <select id="taskRepeat" class="form-select">
+                  <option value="none" data-i18n="none">None</option>
+                  <option value="daily" data-i18n="daily">Daily</option>
+                  <option value="weekly" data-i18n="weekly">Weekly</option>
+                  <option value="monthly" data-i18n="monthly">Monthly</option>
+                  <option value="custom" data-i18n="custom">Custom</option>
+                </select>
+              </div>
+              <div class="col-md-6 d-none" id="customRepeatWrap">
+                <label class="form-label" for="customRepeatInput" data-i18n="every">Every</label>
+                <div class="d-flex gap-2">
+                  <input id="customRepeatInput" class="form-control" type="number" min="1" max="20" step="1" value="1">
+                  <select id="customRepeatUnit" class="form-select">
+                    <option value="days" data-i18n="days">days</option>
+                    <option value="weeks" data-i18n="weeks">weeks</option>
+                    <option value="months" data-i18n="months">months</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12 d-none" id="editScopeWrap">
+                <label class="form-label" data-i18n="editScope">Edit scope</label>
+                <div class="btn-group" role="group">
+                  <input type="radio" class="btn-check" name="editScope" id="editOccurrence" value="occurrence" checked>
+                  <label class="btn btn-outline-secondary" for="editOccurrence" data-i18n="specificOccurrence">Specific occurrence</label>
+                  <input type="radio" class="btn-check" name="editScope" id="editSeries" value="series">
+                  <label class="btn btn-outline-secondary" for="editSeries" data-i18n="series">Repeat series</label>
+                </div>
+              </div>
+            </div>
+            <div id="taskFormError" class="alert alert-danger mt-3 d-none" role="alert"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="cancel">Cancel</button>
+            <button id="saveTaskButton" type="submit" class="btn btn-primary" data-i18n="save">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" data-i18n="categories">Categories</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="categoryEmpty" class="text-center text-secondary py-3 d-none">
+            <div data-i18n="categoryEmpty">No categories yet</div>
+            <button id="categoryEmptyAdd" class="btn btn-link" type="button" data-i18n="addCategory">Add+</button>
+          </div>
+          <div id="categoryList" class="list-group mb-3"></div>
+          <form id="categoryForm" class="d-flex gap-2">
+            <input id="categoryName" class="form-control" type="text" maxlength="50" required placeholder="Category name">
+            <input id="categoryColor" class="form-control form-control-color" type="color" value="#6c757d" title="Category color">
+            <button id="saveCategoryButton" class="btn btn-primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <div id="categoryError" class="text-danger small mt-2 d-none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="settingsPanel" aria-labelledby="settingsTitle">
+    <div class="offcanvas-header">
+      <h2 id="settingsTitle" class="offcanvas-title fs-5" data-i18n="settings">Settings</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div class="mb-3">
+        <label class="form-label" for="settingLanguage" data-i18n="language">Language</label>
+        <select id="settingLanguage" class="form-select">
+          <option value="en">English</option>
+          <option value="ko">한국어</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="settingDateFormat" data-i18n="dateFormat">Date format</label>
+        <select id="settingDateFormat" class="form-select">
+          <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+          <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+          <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+          <option value="YYYY.MM.DD">YYYY.MM.DD</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="settingTimeFormat" data-i18n="timeFormat">Time format</label>
+        <select id="settingTimeFormat" class="form-select">
+          <option value="12h">12-hour</option>
+          <option value="24h">24-hour</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="settingWeekStart" data-i18n="weekStart">Week starts on</label>
+        <select id="settingWeekStart" class="form-select">
+          <option value="sunday" data-i18n="sunday">Sunday</option>
+          <option value="monday" data-i18n="monday">Monday</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="settingDefaultPriority" data-i18n="defaultPriority">Default priority</label>
+        <input id="settingDefaultPriority" class="form-control" type="number" min="0" max="100" step="1" value="50">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="settingTheme" data-i18n="theme">Theme</label>
+        <select id="settingTheme" class="form-select">
+          <option value="light" data-i18n="light">Light</option>
+          <option value="dark" data-i18n="dark">Dark</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="confirmTitle" class="modal-title fs-5">Confirm</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p id="confirmMessage" class="mb-0"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="cancel">Cancel</button>
+          <button id="confirmAction" type="button" class="btn btn-danger" data-i18n="delete">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js?v=20261207g"></script>
+</body>
+</html>
